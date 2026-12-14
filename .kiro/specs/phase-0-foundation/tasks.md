@@ -6,7 +6,7 @@ not mark a task done until its verification command passes.
 
 ---
 
-- [ ] 1. Repository bootstrap: folders, `.gitignore`, `.env.example`, README
+- [x] 1. Repository bootstrap: folders, `.gitignore`, `.env.example`, README
   - Create the `mindmate/` structure from `structure.md`.
   - Add `.gitignore` (ignores `.env`, `node_modules`, `__pycache__`, build dirs).
   - Add `.env.example` with every env var name + placeholder (no secrets).
@@ -17,7 +17,7 @@ not mark a task done until its verification command passes.
     `git check-ignore .env` prints `.env`.
   - _Requirements:_ R1
 
-- [ ] 2. FastAPI app with `GET /health` and Pydantic settings
+- [-] 2. FastAPI app with `GET /health` and Pydantic settings
   - `main.py` app factory, `config.py` Pydantic settings from env (secrets have
     no defaults), `api/health.py` returning `{"status": "ok"}`.
   - _Acceptance:_ `/health` returns `200` + `{"status":"ok"}`; missing required
