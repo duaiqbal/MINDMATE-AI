@@ -52,3 +52,65 @@ def test_pipeline_records_provenance_versions():
 def test_pipeline_language_detection_roman_urdu():
     res = respond("mujhe aaj acha nahi lag raha", gateway=_gateway("Main sun raha hoon."))
     assert res.language == "roman_ur"
+
+
+# --- Task 4: dialogue act wiring, anti-repetition, neutral fallback ---------
+
+from app.chat.dialogue import is_mood_question  # noqa: E402
+from app.validator.output_validator import neutral_fallback_template  # noqa: E402
+
+
+def _seq_gateway(replies: list[str]):
+    """Stub gateway returning replies in order; records every prompt."""
+    prompts: list[str] = []
+
+    def provider(model, prompt):
+        prompts.append(prompt)
+        return replies[min(len(prompts) - 1, len(replies) - 1)]
+
+    return LlmGateway(GatewayConfig(model_name="t"), provider), prompts
+
+
+def test_no_gateway_and_no_model_uses_neutral_not_mood_question():
+    res = respond("I went to the market today")
+    assert res.reply == neutral_fallback_template("en")
+    assert not is_mood_question(res.reply, "en")
+    assert res.dialogue_act is not None
+
+
+def test_mood_question_without_emotion_model_regenerates_once_then_neutral():
+    gw, prompts = _seq_gateway(["How are you feeling today?"])
+    res = respond("I went to the market today", gateway=gw)
+    assert len(prompts) == 2  # one regeneration only
+    assert "previous draft repeated" in prompts[1]
+    assert res.reply == neutral_fallback_template("en")
+    assert res.used_fallback is True
+    assert res.provenance["regenerated"] is True
+
+
+def test_regeneration_success_uses_second_draft():
+    gw, prompts = _seq_gateway(["How are you feeling today?", "What did you buy there?"])
+    res = respond("I went to the market today", gateway=gw)
+    assert len(prompts) == 2
+    assert res.reply == "What did you buy there?"
+    assert res.used_fallback is False
+
+
+def test_repeated_question_regenerates_then_falls_back():
+    earlier = [("user", "I went to the market"), ("assistant", "What did you buy there?")]
+    gw, prompts = _seq_gateway(["What did you buy there?"])
+    res = respond("Mostly fruit, honestly", gateway=gw, recent_turns=earlier)
+    assert len(prompts) == 2
+    assert res.reply == neutral_fallback_template("en")
+    assert res.used_fallback is True
+    assert "What did you buy there?" in prompts[0]  # history is in the data block
+
+
+def test_provenance_records_dialogue_fields():
+    res = respond("hello", gateway=_gateway("Nice to meet you. What is on your mind?"))
+    p = res.provenance
+    for key in ("dialogue_act", "act_rule_id", "dialogue_rules_version", "acts_version"):
+        assert key in p
+    assert p["regenerated"] is False
+    assert res.dialogue_act == p["dialogue_act"]
+

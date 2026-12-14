@@ -1,13 +1,27 @@
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import AppShell from "./AppShell";
 import i18n from "./i18n";
 import { server } from "./mocks/server";
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeEach(() => {
+  // The chat screen asks for an opener on mount; answer it without the backend.
+  server.use(
+    http.post("*/v1/chat/opener", () =>
+      HttpResponse.json({
+        opener: null,
+        language: "en",
+        seeds_version: "test",
+        source: "none",
+      }),
+    ),
+  );
+});
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

@@ -16,6 +16,7 @@ const BASE = "*/v1";
 export const handlers = [
   // Chat: served by the real backend.
   http.post(`${BASE}/chat`, () => passthrough()),
+  http.post(`${BASE}/chat/opener`, () => passthrough()),
 
   // Mood: record a mood entry.
   http.post(`${BASE}/mood`, async () => {

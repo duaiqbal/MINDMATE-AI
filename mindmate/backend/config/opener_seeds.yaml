@@ -1,0 +1,13 @@
+# Conversation opener seeds.
+# STATUS: PENDING HUMAN REVIEW.
+# English seeds were supplied by the project owner.
+# Roman Urdu is intentionally empty until a native speaker writes the seeds.
+# Seeds must not be mood questions; the loader drops any that are.
+version: "opener-seeds-0.1.0"
+seeds:
+  en:
+    - "What is something happening around you lately that has made you think differently about people or society?"
+    - "Which subject have you found yourself thinking about more than usual recently?"
+    - "Do you think people's actions are influenced more by their experiences or by their personal values?"
+    - "What is one idea or issue you would genuinely enjoy discussing today?"
+  roman_ur: []

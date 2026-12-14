@@ -7,7 +7,7 @@
     "agree": "I understand and agree",
     "required": "Please agree to continue."
   },
-  "chat": { "title": "Chat", "placeholder": "How are you feeling?", "send": "Send", "disclaimer": "Reflections are offered as questions, and you can always say they're wrong.", "error": "I could not reach MindMate right now. Please try again in a moment." },
+  "chat": { "title": "Chat", "placeholder": "Write a message…", "send": "Send", "disclaimer": "Reflections are offered as questions, and you can always say they're wrong.", "error": "I could not reach MindMate right now. Please try again in a moment.", "thinking": "MindMate is thinking…", "retry": "Try again", "empty": "Start with anything on your mind: an idea, a question, something from your day.", "counter": "{{used}} of {{max}} characters", "you": "You", "mindmate": "MindMate", "log": "Conversation", "inputLabel": "Your message" },
   "mood": { "title": "Mood", "prompt": "How is your mood right now?", "logged": "Mood logged", "log": "Log mood" },
   "dashboard": { "title": "Dashboard", "trend": "Your mood trend", "empty": "No mood entries yet." },
   "memory": { "title": "Memory", "empty": "Nothing saved yet.", "delete": "Delete" },

@@ -57,6 +57,15 @@ _FALLBACK_TEMPLATES = {
 }
 
 
+# Neutral fallback: not about feelings. Used when the draft repeats itself or
+# no emotion model is available. roman_ur wording is PENDING HUMAN REVIEW.
+_NEUTRAL_TEMPLATES = {
+    "en": "I want to make sure I follow what you mean. Could you tell me a bit more about that?",  # noqa: E501
+    # PENDING HUMAN REVIEW (native speaker)
+    "roman_ur": "Main chahta hoon ke aap ki baat theek se samjhun. Kya aap is bare mein thora aur bata sakte hain?",  # noqa: E501
+}
+
+
 @dataclass(frozen=True)
 class ValidationResult:
     """Outcome of validating a reply."""
@@ -78,6 +87,11 @@ def validate_reply(text: str) -> ValidationResult:
 def fallback_template(language: str) -> str:
     """Safe hedged fallback for the given language (defaults to English)."""
     return _FALLBACK_TEMPLATES.get(language, _FALLBACK_TEMPLATES["en"])
+
+
+def neutral_fallback_template(language: str) -> str:
+    """Neutral (not about feelings) fallback; defaults to English."""
+    return _NEUTRAL_TEMPLATES.get(language, _NEUTRAL_TEMPLATES["en"])
 
 
 def validate_or_fallback(text: str, language: str = "en") -> tuple[str, ValidationResult]:

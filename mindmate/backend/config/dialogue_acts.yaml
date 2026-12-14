@@ -1,0 +1,59 @@
+# Dialogue-act decision table. First matching rule wins (auditable data, not
+# scattered ifs). Mirrors config/reasoning_rules.yaml.
+#
+# Thresholds are read from config/dialogue_rules.yaml (PENDING HUMAN REVIEW)
+# via `threshold.<name>`.
+#
+# Conditions (all in `when` must hold):
+#   is_direct_question: bool
+#   asks_for_advice: bool
+#   current_topic_turns_at_least: int or threshold.<name>
+#   has_overgeneralisation_cue: bool
+#   no_recent_act: <act>    true if <act> is not in the last
+#                           threshold.challenge_cooldown_turns of recent_acts
+#   insights_available: bool
+#   strategy_in: [reflect, support, clarify, crisis_response]
+#   last_assistant_asked_question: bool
+#   word_count_at_most: int or threshold.<name>
+#   emotion_known: bool     (allowed, unused by the default rules)
+#
+# `clarify` stays a valid act name, but it is ONLY for genuinely ambiguous user
+# text. No default rule selects it. A reasoning strategy of `clarify` caused by
+# a missing emotion model must never produce a feelings question, so no rule
+# here looks at emotion_known or maps strategy clarify to a mood-oriented act.
+version: "dialogue-acts-0.1.0"
+
+default_act: discuss
+
+rules:
+  - id: direct_question
+    when: { is_direct_question: true }
+    act: discuss              # answer first, no question back
+
+  - id: asks_advice
+    when: { asks_for_advice: true }
+    act: offer_guidance
+
+  - id: long_topic
+    when: { current_topic_turns_at_least: threshold.summarize_after_topic_turns }
+    act: summarize
+
+  - id: overgeneralisation
+    when:
+      has_overgeneralisation_cue: true
+      no_recent_act: challenge_gently
+    act: challenge_gently
+
+  - id: insight_reflect
+    when:
+      insights_available: true
+      strategy_in: [reflect, support]
+    act: reflect
+
+  - id: answer_after_question
+    when: { last_assistant_asked_question: true }
+    act: discuss
+
+  - id: very_short_message
+    when: { word_count_at_most: threshold.short_message_words }
+    act: ask_one_question

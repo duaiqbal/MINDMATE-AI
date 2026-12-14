@@ -1,0 +1,74 @@
+﻿# PENDING HUMAN REVIEW: every phrase list below is a starter set written by
+# the developer, not reviewed by a native speaker. Roman Urdu spellings vary;
+# a human must extend and approve them before they are relied on.
+# Matching runs on normalized text (lowercase, punctuation stripped).
+version: "dialogue-rules-0.1.0"
+
+# How many recent assistant turns count as "recently" for mood questions.
+recent_window: 4
+# How many assistant questions are remembered.
+max_assistant_questions: 5
+
+# Auxiliary verbs (do/is/can/...) are deliberately NOT starters: statements like
+# "Do this first" are not questions; real questions are caught by "?".
+# A turn is a question if the RAW text contains "?" or its first word is one
+# of these starters (the normalizer strips "?").
+question_starters:
+  en: [what, why, how, when, where, who, which]
+  roman_ur: [kya, kyun, kyu, kaise, kaisa, kaisi, kab, kahan, kaun, kis]
+
+# A question containing one of these phrases is a mood question.
+mood_phrases:
+  en:
+    - how are you feeling
+    - how do you feel
+    - your mood
+    - how are you
+  roman_ur:
+    - kaisa mehsoos
+    - kaisi mehsoos
+    - mood kaisa
+    - aap kaise hain
+
+# --- Dialogue-act inputs (PENDING HUMAN REVIEW, like everything above) ---
+# Phrases that mean the user is asking for advice. Matched as whole words on
+# normalized text.
+advice_phrases:
+  en:
+    - what should i do
+    - any advice
+    - how can i
+    - should i
+  roman_ur:
+    - kya karun
+    - kya karna chahiye
+    - mashwara
+
+# Words/phrases that signal all-or-nothing wording (candidate for a gentle
+# challenge).
+overgeneralisation_cues:
+  en: [always, never, everyone, nobody, nothing, everything]
+  roman_ur:
+    - hamesha
+    - kabhi nahi
+    - sab log
+    - koi nahi
+
+# Thresholds referenced by dialogue_acts.yaml as threshold.<name>.
+summarize_after_topic_turns: 4   # same topic for this many user turns -> summarize
+short_message_words: 3           # at most this many words = very short message
+challenge_cooldown_turns: 4      # challenge_gently not repeated within this many acts
+
+# --- Prompt and anti-repetition (task 4; PENDING HUMAN REVIEW) ---
+# Caps for the conversation block put in the prompt.
+prompt_max_turns: 10
+prompt_max_chars_per_turn: 400
+# A draft whose word 3-gram containment (share of the draft's 3-grams that
+# already appeared in one earlier assistant turn), or whose question overlap
+# (Jaccard on words), is at or above this value counts as repeating.
+repetition_overlap_threshold: 0.6
+# If the user message contains one of these words, a mood question is allowed
+# (they brought up feelings themselves). Whole-word match on normalized text.
+feeling_words:
+  en: [feel, feeling, feelings, felt, mood, sad, anxious, angry, happy, upset, stressed]
+  roman_ur: [mehsoos, udaas, pareshan, gussa, khush, ghamgeen]

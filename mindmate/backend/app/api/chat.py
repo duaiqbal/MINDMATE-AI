@@ -8,10 +8,20 @@ humans populate it.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from fastapi import APIRouter, Depends
 
-from app.api.schemas import ChatRequest, ChatResponse, InsightOut
+from app.api.schemas import (
+    ChatRequest,
+    ChatResponse,
+    HistoryTurn,
+    InsightOut,
+    OpenerRequest,
+    OpenerResponse,
+)
 from app.chat import respond
+from app.chat.opener import choose_opener
 from app.config import LlmSettings
 from app.llm.gateway import GatewayConfig, LlmGateway
 from app.llm.openrouter import make_openrouter_provider
@@ -46,16 +56,29 @@ def get_gateway() -> LlmGateway | None:
     )
 
 
+def split_history(
+    turns: Sequence[HistoryTurn],
+) -> tuple[list[Turn], list[tuple[str, str]], list[str]]:
+    """Split client history into (user turns for pattern detection,
+    (role, text) turns for the prompt, acts of earlier assistant replies)."""
+    user_turns = [Turn(t.text, t.emotion, t.language) for t in turns if t.role == "user"]
+    recent_turns = [(t.role, t.text) for t in turns]
+    recent_acts = [t.act for t in turns if t.role == "assistant" and t.act]
+    return user_turns, recent_turns, recent_acts
+
+
 @router.post("/chat", response_model=ChatResponse)
 def chat(
     body: ChatRequest,
     gateway: LlmGateway | None = Depends(get_gateway),
 ) -> ChatResponse:
-    history = [Turn(t.text, t.emotion, t.language) for t in body.history]
+    user_turns, recent_turns, recent_acts = split_history(body.history)
     result = respond(
         body.message,
         gateway=gateway,
-        history=history,
+        history=user_turns,
+        recent_turns=recent_turns,
+        recent_acts=recent_acts,
         dismissed_insights=set(body.dismissed_insights),
     )
     return ChatResponse(
@@ -71,4 +94,21 @@ def chat(
             InsightOut(key=i.key, question=i.question, evidence=i.evidence)
             for i in result.insights
         ],
+        dialogue_act=result.dialogue_act,
+    )
+
+
+@router.post("/chat/opener", response_model=OpenerResponse)
+def chat_opener(body: OpenerRequest) -> OpenerResponse:
+    """Return a seed conversation opener, or null if the language has none."""
+    choice = choose_opener(
+        body.language,
+        recent_topics=body.recent_topics,
+        seed_index=body.seed_index,
+    )
+    return OpenerResponse(
+        opener=choice.text,
+        language=body.language,
+        seeds_version=choice.version,
+        source=choice.source,  # type: ignore[arg-type]
     )

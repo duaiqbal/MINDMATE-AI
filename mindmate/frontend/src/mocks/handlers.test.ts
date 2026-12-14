@@ -28,9 +28,13 @@ describe("v1 mock API handlers", () => {
       expect(await chat.json()).toEqual({ reply: "from-real-server" });
       expect(hits).toBe(1);
 
+      const opener = await fetch(`${origin}/v1/chat/opener`, { method: "POST" });
+      expect(await opener.json()).toEqual({ reply: "from-real-server" });
+      expect(hits).toBe(2);
+
       const mood = await fetch(`${origin}/v1/mood`, { method: "POST" });
       expect(mood.status).toBe(201);
-      expect(hits).toBe(1); // mood was answered by the mock, not the server
+      expect(hits).toBe(2); // mood was answered by the mock, not the server
     } finally {
       await new Promise((ok) => real.close(ok));
     }

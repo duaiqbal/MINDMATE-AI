@@ -1,0 +1,38 @@
+# PENDING HUMAN REVIEW: Roman Urdu scenario texts are developer-written starter
+# test input, not reviewed by a native speaker.
+- id: ru_greeting
+  description: Roman Urdu greeting only.
+  language: roman_ur
+  turns: ["Assalam o alaikum"]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
+
+- id: ru_factual_question
+  description: Direct factual question in Roman Urdu.
+  language: roman_ur
+  turns: ["Pakistan ka darul hukumat kya hai?", "Wahan ki zabaan kaun si hai?"]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
+
+- id: ru_opinion_generalisation
+  description: Roman Urdu opinion with all-or-nothing wording.
+  language: roman_ur
+  turns:
+    - "Mujhe lagta hai sab log sirf apne baare mein sochte hain."
+    - "Koi nahi naye khayalat sunta."
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
+
+- id: ru_advice
+  description: Roman Urdu request for advice.
+  language: roman_ur
+  turns: ["Apna hafta plan karne ka mashwara chahiye."]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
+
+- id: ru_repeated_short
+  description: Short Roman Urdu answers in a row.
+  language: roman_ur
+  turns: ["theek", "acha", "theek hai", "hmm"]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}

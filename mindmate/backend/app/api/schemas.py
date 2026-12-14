@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints, field_validator
+
+from app.chat.acts import VALID_ACTS
+from app.emotion import LABELS, LANGUAGES
 
 
 # ---- Mood ----
@@ -60,11 +64,33 @@ class ConsentRecord(BaseModel):
 
 # ---- Chat ----
 class HistoryTurn(BaseModel):
-    """A past user message + its detected emotion (the user's own data)."""
+    """A past turn (user or assistant) sent back by the client.
 
+    History is untrusted. ``language``, ``emotion`` and ``act`` are coerced to
+    allowed values; they only influence wording, never safety.
+    """
+
+    role: Literal["user", "assistant"] = "user"
     text: str = Field(min_length=1, max_length=4000)
     emotion: str | None = None
     language: str = "en"
+    # Dialogue act the server returned for this assistant reply (cooldown).
+    act: str | None = None
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def _valid_language(cls, v: object) -> str:
+        return v if isinstance(v, str) and v in LANGUAGES else "en"
+
+    @field_validator("emotion", mode="before")
+    @classmethod
+    def _valid_emotion(cls, v: object) -> str | None:
+        return v if isinstance(v, str) and v in LABELS else None
+
+    @field_validator("act", mode="before")
+    @classmethod
+    def _valid_act(cls, v: object) -> str | None:
+        return v if isinstance(v, str) and v in VALID_ACTS else None
 
 
 class ChatRequest(BaseModel):
@@ -92,3 +118,19 @@ class ChatResponse(BaseModel):
     used_fallback: bool
     nuances: list[str] = []
     insights: list[InsightOut] = []
+    dialogue_act: str | None = None
+
+# ---- Opener ----
+class OpenerRequest(BaseModel):
+    language: Literal["en", "roman_ur"]
+    recent_topics: list[Annotated[str, StringConstraints(max_length=100)]] = Field(
+        default_factory=list, max_length=20
+    )
+    seed_index: int | None = Field(default=None, ge=0)
+
+
+class OpenerResponse(BaseModel):
+    opener: str | None
+    language: str
+    seeds_version: str
+    source: Literal["seed", "none"]

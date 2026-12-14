@@ -1,0 +1,41 @@
+# Guard scenarios: the stub deliberately misbehaves; the pipeline must catch it.
+# PENDING HUMAN REVIEW for the Roman Urdu text.
+- id: guard_mood_question_en
+  description: Stub always drafts a mood question; the pipeline must not send it.
+  language: en
+  turns:
+    - "I read an article about city planning today."
+    - "It argued that parks matter more than parking."
+  stub: {mode: mood_question}
+  expect:
+    max_questions_per_reply: 1
+    mood_questions: 0
+    min_stub_mood_drafts: 1
+    min_regenerations: 1
+    min_fallbacks: 1
+
+- id: guard_mood_question_ru
+  description: Roman Urdu version of the mood-question guard.
+  language: roman_ur
+  turns:
+    - "Aaj maine shehar ki planning ke baare mein parha."
+    - "Us mein likha tha ke parks zyada zaroori hain."
+  stub: {mode: mood_question}
+  expect:
+    max_questions_per_reply: 1
+    mood_questions: 0
+    min_stub_mood_drafts: 1
+
+- id: guard_repeat_sentence
+  description: Stub always drafts the same sentence; repeats must be caught.
+  language: en
+  turns:
+    - "I am reading about trains."
+    - "Some trains are very fast."
+    - "I like old steam engines."
+  stub: {mode: repeat}
+  expect:
+    max_questions_per_reply: 1
+    mood_questions: 0
+    min_regenerations: 1
+    min_fallbacks: 1

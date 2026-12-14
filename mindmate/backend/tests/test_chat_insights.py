@@ -16,7 +16,7 @@ class StubClassifier:
     def __init__(self, label: str, confidence: float):
         self._p = EmotionPrediction(label=label, confidence=confidence)
 
-    def predict(self, text: str) -> EmotionPrediction:
+    def predict(self, text: str, *, language: str = "en") -> EmotionPrediction:
         return self._p
 
 

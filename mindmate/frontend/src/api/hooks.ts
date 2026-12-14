@@ -8,8 +8,12 @@ import { api } from "./client";
 import type {
   ChatReply,
   CrisisResources,
+  HistoryTurnOut,
   MemoryList,
   MoodTrends,
+  OpenerReply,
+  OpenerRequest,
+  UiLanguage,
 } from "./types";
 
 export function useMoodTrends() {
@@ -44,8 +48,26 @@ export function useDeleteMemory() {
 
 export function useSendChat() {
   return useMutation({
-    mutationFn: (message: string) =>
-      api.post<ChatReply>("/v1/chat", { message }),
+    mutationFn: (req: { message: string; history: HistoryTurnOut[] }) =>
+      api.post<ChatReply>("/v1/chat", {
+        message: req.message,
+        history: req.history,
+        dismissed_insights: [],
+      }),
+  });
+}
+
+export function useOpener(language: UiLanguage, enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ["chat", "opener", language],
+    queryFn: () =>
+      api.post<OpenerReply>("/v1/chat/opener", {
+        language,
+      } satisfies OpenerRequest),
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 }
 

@@ -1,0 +1,69 @@
+# Scripted English test inputs for tools/dialogue_scenarios.py.
+# Scenario texts are test input written by the developer. No sensitive topics.
+- id: greeting_only
+  description: A bare greeting; the reply must not ask about mood.
+  language: en
+  turns: ["Hi"]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
+
+- id: factual_question
+  description: A direct factual question; answer first.
+  language: en
+  turns: ["What is the capital of France?", "And what language do they speak there?"]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0, acts_include: [discuss]}
+
+- id: opinion_generalisation
+  description: Opinions with all-or-nothing wording.
+  language: en
+  turns:
+    - "I think everyone only cares about themselves these days."
+    - "Nobody ever listens to new ideas."
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0, acts_include: [challenge_gently]}
+
+- id: opinion_plain
+  description: A plain opinion without generalisation cues.
+  language: en
+  turns:
+    - "I think public libraries are a good use of city money."
+    - "They also give people a quiet place to read."
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
+
+- id: repeated_short_answers
+  description: Several very short answers in a row.
+  language: en
+  turns: ["ok", "fine", "ok", "hmm"]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
+
+- id: topic_repeats_work
+  description: The same topic (work) over many turns; a summary is expected.
+  language: en
+  turns:
+    - "My boss gave me a new deadline today."
+    - "The office was busy again this afternoon."
+    - "Work keeps piling up on my desk."
+    - "My manager asked for more work on Friday."
+    - "I stayed late at the job again."
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0, acts_include: [summarize]}
+
+- id: asks_for_advice
+  description: The user asks for advice.
+  language: en
+  turns: ["Any advice for planning my week better?"]
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0, acts_include: [offer_guidance]}
+
+- id: study_topic_mixed
+  description: Study topic with a question in the middle.
+  language: en
+  turns:
+    - "I have an exam next week and a big assignment."
+    - "How do people usually split their time between them?"
+    - "I will start with the assignment then."
+  stub: {mode: act_echo}
+  expect: {max_questions_per_reply: 1, mood_questions: 0}
