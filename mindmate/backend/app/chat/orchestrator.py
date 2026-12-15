@@ -30,7 +30,7 @@ from app.chat.dialogue import (
 )
 from app.chat.persona import PATTERN_PREFIX, PERSONA_VERSION, build_prompt
 from app.chat.repetition import is_repetitive
-from app.emotion.classifier import EmotionClassifier, ModelNotAvailable
+from app.emotion.classifier import EmotionClassifier, ModelNotAvailable, get_classifier
 from app.emotion.nuance import tag_nuances
 from app.language.identifier import identify
 from app.language.normalizer import NORMALIZER_VERSION, normalize
@@ -125,9 +125,13 @@ def respond(
     # 2) Emotion (uncertain or missing model -> low confidence).
     emotion: str | None = None
     confidence = 0.0
-    classifier = classifier or EmotionClassifier()
+    classifier = classifier or get_classifier()  # long-lived: one ONNX session
     try:
-        pred = classifier.predict(normalized, language=lang.language)
+        # RAW text, not `normalized`: the model was evaluated on raw text
+        # (docs/eval_reports/emotion_en.md). Lowercasing and stripping
+        # punctuation would be train/serve skew. `normalized` stays for
+        # safety and nuance matching.
+        pred = classifier.predict(user_text, language=lang.language)
         emotion, confidence = pred.label, pred.confidence
         provenance["model_version"] = pred.model_version
     except ModelNotAvailable:

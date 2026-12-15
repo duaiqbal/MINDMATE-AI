@@ -25,6 +25,12 @@ dev = [
     "ruff==0.8.4",             # linter
     "sqlglot==26.0.1",         # parse/validate SQL migrations without a live DB
 ]
+# Emotion-model inference deps. See docs/decisions/0002-emotion-inference-deps.md
+# (no torch, no transformers, no CUDA).
+ml = [
+    "onnxruntime==1.32.0",     # CPU build; runs the int8 ONNX emotion models
+    "tokenizers==0.23.3",      # fast tokenizer loaded from tokenizer.json, no PyTorch
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

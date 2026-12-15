@@ -23,6 +23,7 @@ from app.api.schemas import (
 from app.chat import respond
 from app.chat.opener import choose_opener
 from app.config import LlmSettings
+from app.emotion.classifier import EmotionClassifier, get_classifier
 from app.llm.gateway import GatewayConfig, LlmGateway
 from app.llm.openrouter import make_openrouter_provider
 from app.longitudinal.patterns import Turn
@@ -71,11 +72,13 @@ def split_history(
 def chat(
     body: ChatRequest,
     gateway: LlmGateway | None = Depends(get_gateway),
+    classifier: EmotionClassifier = Depends(get_classifier),
 ) -> ChatResponse:
     user_turns, recent_turns, recent_acts = split_history(body.history)
     result = respond(
         body.message,
         gateway=gateway,
+        classifier=classifier,
         history=user_turns,
         recent_turns=recent_turns,
         recent_acts=recent_acts,

@@ -93,3 +93,28 @@ def _no_real_llm(monkeypatch):
     An empty env var overrides the .env file; LlmSettings treats it as unset.
     """
     monkeypatch.setenv("OPENROUTER_API_KEY", "")
+
+
+@pytest.fixture
+def no_model_classifier(tmp_path):
+    """A classifier whose export/models dirs do not exist: always ModelNotAvailable.
+
+    Tests that check missing-model behaviour must use this, never rely on whether
+    ml/export/ happens to be populated on the developer's disk.
+    """
+    from app.emotion.classifier import EmotionClassifier
+
+    missing = tmp_path / "no-artifacts"
+    return EmotionClassifier(export_dir=missing, models_dir=missing)
+
+
+@pytest.fixture(autouse=True)
+def _default_classifier_has_no_model(monkeypatch, no_model_classifier):
+    """Unless a test injects its own classifier, the shared one has no model.
+
+    Keeps unrelated tests independent of local artifacts (and fast: no ONNX load).
+    Real-inference tests build their own EmotionClassifier().
+    """
+    import app.emotion.classifier as clf_mod
+
+    monkeypatch.setattr(clf_mod, "_shared", no_model_classifier)

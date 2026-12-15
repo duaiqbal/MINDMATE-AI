@@ -25,6 +25,7 @@ mindmate/frontend/.vite/
 
 # ---- ML artifacts ----
 mindmate/ml/export/*.onnx
+mindmate/ml/export/*/
 mindmate/ml/data/**/raw/
 
 # ---- OS / editor ----

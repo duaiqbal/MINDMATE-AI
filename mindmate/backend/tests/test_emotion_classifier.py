@@ -25,8 +25,8 @@ def test_predict_from_logits_picks_argmax_with_confidence():
     assert set(pred.scores) == set(LABELS)
 
 
-def test_predict_raises_when_model_missing():
-    clf = EmotionClassifier()
-    # No ONNX artifact in the skeleton -> must not fabricate a prediction.
+def test_predict_raises_when_model_missing(no_model_classifier):
+    clf = no_model_classifier
+    # No artifacts (injected empty dirs) -> must not fabricate a prediction.
     with pytest.raises(ModelNotAvailable):
         clf.predict("I feel anxious")

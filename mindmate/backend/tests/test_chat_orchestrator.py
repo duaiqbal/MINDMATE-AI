@@ -9,13 +9,13 @@ def _gateway(reply: str) -> LlmGateway:
     return LlmGateway(GatewayConfig(model_name="test"), lambda model, p: reply)
 
 
-def test_pipeline_returns_result_without_gateway_uses_fallback():
+def test_pipeline_returns_result_without_gateway_uses_fallback(no_model_classifier):
     # No gateway + no emotion model -> safe template, never a crash.
-    res = respond("I had a long day")
+    res = respond("I had a long day", classifier=no_model_classifier)
     assert isinstance(res, ChatResult)
     assert res.reply  # non-empty safe reply
     assert res.used_fallback is True
-    # emotion model is absent in the skeleton -> low confidence -> clarify
+    # emotion model absent (injected) -> low confidence -> clarify
     assert res.strategy == "clarify"
     assert res.is_crisis is False
 
@@ -71,16 +71,16 @@ def _seq_gateway(replies: list[str]):
     return LlmGateway(GatewayConfig(model_name="t"), provider), prompts
 
 
-def test_no_gateway_and_no_model_uses_neutral_not_mood_question():
-    res = respond("I went to the market today")
+def test_no_gateway_and_no_model_uses_neutral_not_mood_question(no_model_classifier):
+    res = respond("I went to the market today", classifier=no_model_classifier)
     assert res.reply == neutral_fallback_template("en")
     assert not is_mood_question(res.reply, "en")
     assert res.dialogue_act is not None
 
 
-def test_mood_question_without_emotion_model_regenerates_once_then_neutral():
+def test_mood_question_without_emotion_model_regenerates_once_then_neutral(no_model_classifier):
     gw, prompts = _seq_gateway(["How are you feeling today?"])
-    res = respond("I went to the market today", gateway=gw)
+    res = respond("I went to the market today", gateway=gw, classifier=no_model_classifier)
     assert len(prompts) == 2  # one regeneration only
     assert "previous draft repeated" in prompts[1]
     assert res.reply == neutral_fallback_template("en")
@@ -88,18 +88,23 @@ def test_mood_question_without_emotion_model_regenerates_once_then_neutral():
     assert res.provenance["regenerated"] is True
 
 
-def test_regeneration_success_uses_second_draft():
+def test_regeneration_success_uses_second_draft(no_model_classifier):
     gw, prompts = _seq_gateway(["How are you feeling today?", "What did you buy there?"])
-    res = respond("I went to the market today", gateway=gw)
+    res = respond("I went to the market today", gateway=gw, classifier=no_model_classifier)
     assert len(prompts) == 2
     assert res.reply == "What did you buy there?"
     assert res.used_fallback is False
 
 
-def test_repeated_question_regenerates_then_falls_back():
+def test_repeated_question_regenerates_then_falls_back(no_model_classifier):
     earlier = [("user", "I went to the market"), ("assistant", "What did you buy there?")]
     gw, prompts = _seq_gateway(["What did you buy there?"])
-    res = respond("Mostly fruit, honestly", gateway=gw, recent_turns=earlier)
+    res = respond(
+        "Mostly fruit, honestly",
+        gateway=gw,
+        recent_turns=earlier,
+        classifier=no_model_classifier,
+    )
     assert len(prompts) == 2
     assert res.reply == neutral_fallback_template("en")
     assert res.used_fallback is True

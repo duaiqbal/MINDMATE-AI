@@ -1,0 +1,75 @@
+{
+  "repo_id": "SamLowe/roberta-base-go_emotions-onnx",
+  "revision": "90ee0c1c4796d370e68968687b8ba51fc11224f4",
+  "license": "MIT",
+  "source_url_template": "https://huggingface.co/SamLowe/roberta-base-go_emotions-onnx/resolve/90ee0c1c4796d370e68968687b8ba51fc11224f4/<remote_path>",
+  "quantization": "int8 (model_quantized.onnx)",
+  "task": "multi-label; apply sigmoid per label, not softmax",
+  "inputs": [
+    "input_ids",
+    "attention_mask"
+  ],
+  "num_labels": 28,
+  "labels": [
+    "admiration",
+    "amusement",
+    "anger",
+    "annoyance",
+    "approval",
+    "caring",
+    "confusion",
+    "curiosity",
+    "desire",
+    "disappointment",
+    "disapproval",
+    "disgust",
+    "embarrassment",
+    "excitement",
+    "fear",
+    "gratitude",
+    "grief",
+    "joy",
+    "love",
+    "nervousness",
+    "optimism",
+    "pride",
+    "realization",
+    "relief",
+    "remorse",
+    "sadness",
+    "surprise",
+    "neutral"
+  ],
+  "files": [
+    {
+      "name": "model_quantized.onnx",
+      "remote_path": "onnx/model_quantized.onnx",
+      "size_bytes": 125397543,
+      "sha256": "0c1981c5b479674747911c8e2228f0c4ec90bf47bf66e830f7d4fc62be082958"
+    },
+    {
+      "name": "tokenizer.json",
+      "remote_path": "onnx/tokenizer.json",
+      "size_bytes": 2108884,
+      "sha256": "63735ef382776e869c0ee50f8e999ab19111bb794f8a451559e611077dfe7f25"
+    },
+    {
+      "name": "config.json",
+      "remote_path": "onnx/config.json",
+      "size_bytes": 1888,
+      "sha256": "60db0b3d640dedb02f9a033578ddecb78fa1e72ac67dd9d391606cba0e6cbcf1"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "remote_path": "onnx/tokenizer_config.json",
+      "size_bytes": 542,
+      "sha256": "25022bd6d2bd8913bf238a14d4a97eb8a819f4b5bf50596bd31b8c1a43dd5656"
+    },
+    {
+      "name": "special_tokens_map.json",
+      "remote_path": "onnx/special_tokens_map.json",
+      "size_bytes": 280,
+      "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f"
+    }
+  ]
+}
